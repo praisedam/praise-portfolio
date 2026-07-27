@@ -28,7 +28,9 @@
   html{ scroll-behavior:smooth; }
 
   body{
-    background: var(--bg);
+    background:
+      radial-gradient(circle, var(--line-soft) 1px, transparent 1px) 0 0 / 28px 28px,
+      var(--bg);
     color: var(--ink);
     font-family:'Inter', sans-serif;
     line-height:1.55;
@@ -133,6 +135,63 @@
   }
   .scroll-cue .line{ width:28px; height:1px; background: var(--ink-faint); animation: pulse-line 2s ease-in-out infinite; }
   @keyframes pulse-line{ 0%,100%{ opacity:.4; } 50%{ opacity:1; } }
+
+  /* hero stamp cluster - fills empty right side on wide screens */
+  .hero-stamps{
+    display:none;
+    position:absolute;
+    right: 6vw; top: 50%;
+    transform: translateY(-50%);
+    flex-direction:column;
+    gap: 1.3rem;
+  }
+  @media (min-width: 1080px){ .hero-stamps{ display:flex; } }
+  .hero-stamp{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    padding: 0.55rem 1rem;
+    width: fit-content;
+    transition: transform .25s ease;
+    cursor: default;
+  }
+  .hero-stamp:hover{ transform: scale(1.08) rotate(0deg) !important; }
+  .hero-stamp.s1{ color: var(--resolved); background: var(--resolved-dim); transform: rotate(-7deg); margin-left: 1.6rem; }
+  .hero-stamp.s2{ color: var(--validated); background: var(--validated-dim); transform: rotate(4deg); }
+  .hero-stamp.s3{ color: var(--flag); background: var(--flag-dim); transform: rotate(-3deg); margin-left: 2.4rem; }
+
+  /* tools marquee */
+  .marquee-wrap{
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+    background: var(--bg-raise);
+  }
+  .marquee-track{
+    display:inline-flex;
+    width: max-content;
+    animation: marquee 26s linear infinite;
+  }
+  .marquee-group{
+    display:inline-flex;
+    align-items:center;
+    padding: 1.1rem 0;
+  }
+  .marquee-track span.tool{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 0.76rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    padding: 0 1.6rem;
+    white-space: nowrap;
+  }
+  .marquee-track span.sep{ color: var(--flag); padding: 0 0.2rem; }
+  @keyframes marquee{ from{ transform: translateX(0); } to{ transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce){ .marquee-track{ animation: none; } }
 
   /* SECTION LABEL */
   .section-intro{
@@ -345,7 +404,33 @@
       </div>
     </div>
     <div class="scroll-cue"><span class="line"></span> Scroll the log</div>
+    <div class="hero-stamps">
+      <div class="hero-stamp s1">Shipped</div>
+      <div class="hero-stamp s2">Validated</div>
+      <div class="hero-stamp s3">Still building</div>
+    </div>
   </section>
+
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span class="marquee-group">
+        <span class="tool">Claude</span><span class="sep">✦</span>
+        <span class="tool">Lovable</span><span class="sep">✦</span>
+        <span class="tool">Supabase</span><span class="sep">✦</span>
+        <span class="tool">Vercel</span><span class="sep">✦</span>
+        <span class="tool">GitHub</span><span class="sep">✦</span>
+        <span class="tool">WhatsApp API</span><span class="sep">✦</span>
+      </span>
+      <span class="marquee-group">
+        <span class="tool">Claude</span><span class="sep">✦</span>
+        <span class="tool">Lovable</span><span class="sep">✦</span>
+        <span class="tool">Supabase</span><span class="sep">✦</span>
+        <span class="tool">Vercel</span><span class="sep">✦</span>
+        <span class="tool">GitHub</span><span class="sep">✦</span>
+        <span class="tool">WhatsApp API</span><span class="sep">✦</span>
+      </span>
+    </div>
+  </div>
 
   <div class="section-intro" id="work">
     <div class="eyebrow">Builder's Log — 3 Entries</div>
@@ -502,7 +587,6 @@
       <a href="mailto:onyeonoropraise@gmail.com">Email ↗</a>
       <a href="https://www.linkedin.com/in/praise-onyeonoro" target="_blank" rel="noopener">LinkedIn ↗</a>
     </div>
-    <div class="footer-note mono">Updated July 2026 · Built with AI, reviewed by hand</div>
   </footer>
 
 <script>
