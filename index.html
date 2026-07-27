@@ -259,6 +259,17 @@
   }
   @media (max-width:640px){ .ticket-problem{ display:none; } }
 
+  @media (max-width: 640px){
+    .ticket-head{
+      flex-wrap: wrap;
+      align-items: flex-start;
+      row-gap: 0.9rem;
+    }
+    .ticket-id{ width:auto; order:1; }
+    .ticket-main{ order:2; flex-basis:100%; }
+    .ticket-right{ order:3; flex-basis:100%; justify-content: space-between; }
+  }
+
   .ticket-right{
     display:flex; align-items:center; gap: 1.4rem;
     flex-shrink: 0;
