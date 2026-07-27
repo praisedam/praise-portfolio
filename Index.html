@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Praise — Builder's Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #12151b;
+    --bg-raise: #171b22;
+    --line: #2a2f3a;
+    --line-soft: #21252e;
+    --ink: #e7e4da;
+    --ink-dim: #9a9c9c;
+    --ink-faint: #6b6e74;
+    --flag: #ff7a45;
+    --flag-dim: #ff7a4522;
+    --resolved: #4fd1b3;
+    --resolved-dim: #4fd1b322;
+    --validated: #e8c25f;
+    --validated-dim: #e8c25f22;
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family:'Inter', sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  ::selection{ background: var(--flag); color:#12151b; }
+
+  a{ color:inherit; }
+
+  .mono{
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing: 0.03em;
+  }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  /* fixed frame */
+  .frame-top{
+    position: fixed; top:0; left:0; right:0;
+    display:flex; justify-content:space-between; align-items:center;
+    padding: 1.4rem 2rem;
+    z-index: 50;
+    pointer-events:none;
+    mix-blend-mode: difference;
+  }
+  .frame-top *{ pointer-events:auto; }
+  .frame-mark{ font-family:'IBM Plex Mono', monospace; font-size:0.78rem; letter-spacing:0.12em; color: var(--ink); text-decoration:none; }
+  .frame-nav{ display:flex; gap:1.6rem; }
+  .frame-nav a{ font-family:'IBM Plex Mono', monospace; font-size:0.72rem; letter-spacing:0.1em; text-decoration:none; color: var(--ink-dim); text-transform:uppercase; transition: color .2s; }
+  .frame-nav a:hover{ color: var(--ink); }
+
+  @media (max-width: 640px){
+    .frame-nav{ display:none; }
+  }
+
+  /* HERO */
+  .hero{
+    min-height: 100vh;
+    display:flex; flex-direction:column; justify-content:center;
+    padding: 7rem 2rem 4rem;
+    max-width: 980px;
+    margin: 0 auto;
+    position:relative;
+  }
+
+  .hero-tape{
+    display:inline-flex;
+    align-items:center;
+    gap:0.6rem;
+    padding: 0.35rem 0.8rem;
+    border:1px solid var(--line);
+    border-radius: 3px;
+    width: fit-content;
+    margin-bottom: 2.2rem;
+    background: var(--bg-raise);
+  }
+  .hero-tape .dot{ width:6px; height:6px; border-radius:50%; background: var(--flag); flex-shrink:0; }
+
+  .hero h1{
+    font-family:'Fraunces', serif;
+    font-weight: 500;
+    font-size: clamp(2.6rem, 7vw, 5.2rem);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    max-width: 16ch;
+  }
+  .hero h1 em{
+    font-style: italic;
+    font-weight: 500;
+    color: var(--flag);
+  }
+
+  .hero-sub{
+    margin-top: 1.8rem;
+    font-size: clamp(1.02rem, 2vw, 1.2rem);
+    color: var(--ink-dim);
+    max-width: 46ch;
+    font-weight: 400;
+  }
+
+  .hero-stats{
+    display:flex;
+    gap: 2.6rem;
+    margin-top: 3.4rem;
+    flex-wrap: wrap;
+  }
+  .stat-num{ font-family:'Fraunces', serif; font-size: 2rem; color: var(--ink); }
+  .stat-label{ font-family:'IBM Plex Mono', monospace; font-size:0.68rem; letter-spacing:0.1em; text-transform:uppercase; color: var(--ink-faint); margin-top:0.2rem; }
+
+  .scroll-cue{
+    position:absolute; bottom: 2.4rem; left: 2rem;
+    display:flex; align-items:center; gap:0.6rem;
+    font-family:'IBM Plex Mono', monospace; font-size:0.68rem; letter-spacing:0.12em; text-transform:uppercase; color: var(--ink-faint);
+  }
+  .scroll-cue .line{ width:28px; height:1px; background: var(--ink-faint); animation: pulse-line 2s ease-in-out infinite; }
+  @keyframes pulse-line{ 0%,100%{ opacity:.4; } 50%{ opacity:1; } }
+
+  /* SECTION LABEL */
+  .section-intro{
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 5rem 2rem 2rem;
+  }
+  .section-intro .eyebrow{ margin-bottom: 1rem; }
+  .section-intro p{
+    font-family:'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(1.3rem, 2.6vw, 1.7rem);
+    line-height: 1.4;
+    color: var(--ink);
+    max-width: 34ch;
+  }
+
+  /* LOG LIST */
+  .log{
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 1rem 2rem 6rem;
+  }
+
+  .ticket{
+    border-top: 1px solid var(--line);
+  }
+  .ticket:last-child{ border-bottom: 1px solid var(--line); }
+
+  .ticket-head{
+    display:flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 2rem 0;
+    cursor: pointer;
+    background: none;
+    border: none;
+    width: 100%;
+    text-align: left;
+    color: inherit;
+    font-family: inherit;
+  }
+
+  .ticket-id{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--ink-faint);
+    width: 90px;
+    flex-shrink: 0;
+  }
+
+  .ticket-main{ flex: 1; min-width:0; }
+  .ticket-title{
+    font-family:'Fraunces', serif;
+    font-size: clamp(1.5rem, 3.4vw, 2.3rem);
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .ticket-problem{
+    margin-top: 0.4rem;
+    font-size: 0.94rem;
+    color: var(--ink-dim);
+    max-width: 56ch;
+  }
+  @media (max-width:640px){ .ticket-problem{ display:none; } }
+
+  .ticket-right{
+    display:flex; align-items:center; gap: 1.4rem;
+    flex-shrink: 0;
+  }
+
+  .stamp{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.4rem 0.7rem;
+    border-radius: 3px;
+    border: 1px solid currentColor;
+    transform: rotate(-3deg);
+    white-space: nowrap;
+    flex-shrink:0;
+  }
+  .stamp.live{ color: var(--resolved); background: var(--resolved-dim); }
+  .stamp.validated{ color: var(--validated); background: var(--validated-dim); }
+
+  .chevron{
+    width: 22px; height:22px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+    transition: transform .3s ease;
+    color: var(--ink-faint);
+  }
+  .ticket.open .chevron{ transform: rotate(45deg); }
+
+  .ticket-body{
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .5s cubic-bezier(.4,0,.2,1);
+  }
+
+  .ticket-body-inner{
+    padding: 0 0 3.2rem;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 2.4rem 3rem;
+  }
+  @media (max-width: 760px){
+    .ticket-body-inner{ grid-template-columns: 1fr; gap: 0.4rem 0; }
+    .ticket-body-inner .field{ margin-bottom: 1.8rem; }
+  }
+
+  .field-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--flag);
+    padding-top: 0.2rem;
+  }
+  .field-value{
+    font-size: 0.98rem;
+    color: var(--ink-dim);
+    max-width: 62ch;
+  }
+  .field-value strong{ color: var(--ink); font-weight: 500; }
+  .field-value ul{ padding-left: 1.1rem; margin-top: 0.3rem; }
+  .field-value li{ margin-bottom: 0.35rem; }
+
+  .ticket-links{
+    grid-column: 1 / -1;
+    display:flex; gap: 1rem; flex-wrap: wrap;
+    margin-top: 0.6rem;
+  }
+  .ticket-links a{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 0.74rem;
+    text-decoration: none;
+    color: var(--bg);
+    background: var(--ink);
+    padding: 0.55rem 1rem;
+    border-radius: 3px;
+    display:inline-flex;
+    align-items:center;
+    gap: 0.4rem;
+    transition: background .2s, transform .2s;
+  }
+  .ticket-links a:hover{ background: var(--flag); transform: translateY(-1px); }
+
+  /* FOOTER */
+  footer{
+    border-top: 1px solid var(--line);
+    padding: 4rem 2rem 3rem;
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  footer .eyebrow{ margin-bottom: 1.4rem; }
+  footer h2{
+    font-family:'Fraunces', serif;
+    font-weight: 500;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    max-width: 18ch;
+    line-height: 1.15;
+  }
+  .footer-links{
+    display:flex; gap: 1.2rem; flex-wrap:wrap;
+    margin-top: 2.2rem;
+  }
+  .footer-links a{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    text-decoration: none;
+    color: var(--ink-dim);
+    border: 1px solid var(--line);
+    padding: 0.7rem 1.2rem;
+    border-radius: 3px;
+    transition: color .2s, border-color .2s;
+  }
+  .footer-links a:hover{ color: var(--ink); border-color: var(--ink-faint); }
+  .footer-note{
+    margin-top: 3rem;
+    font-size: 0.78rem;
+    color: var(--ink-faint);
+  }
+</style>
+</head>
+<body>
+
+  <div class="frame-top">
+    <a href="#top" class="frame-mark">PRAISE / LOG</a>
+    <nav class="frame-nav">
+      <a href="#work">Work</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+
+  <section class="hero" id="top">
+    <div class="hero-tape mono"><span class="dot"></span> REAL GAPS · NOT PORTFOLIO PIECES</div>
+    <h1>I notice what's <em>broken</em>. Then I build the fix.</h1>
+    <p class="hero-sub">I keep noticing things that should exist and don't, so I build them myself, usually late at night, always with AI doing the typing while I do the thinking.</p>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">03</div>
+        <div class="stat-label">Products shipped</div>
+      </div>
+      <div>
+        <div class="stat-num">02</div>
+        <div class="stat-label">Live in use</div>
+      </div>
+    </div>
+    <div class="scroll-cue"><span class="line"></span> Scroll the log</div>
+  </section>
+
+  <div class="section-intro" id="work">
+    <div class="eyebrow">Builder's Log — 3 Entries</div>
+    <p>Each entry below started the same way: a problem I couldn't stop noticing, and no existing tool that solved it well.</p>
+  </div>
+
+  <div class="log">
+
+    <!-- TICKET 1 -->
+    <div class="ticket">
+      <button class="ticket-head" onclick="toggleTicket(this)">
+        <div class="ticket-id mono">GAP–001</div>
+        <div class="ticket-main">
+          <div class="ticket-title">Glow Hub</div>
+          <div class="ticket-problem">Ordering skincare from multiple Lagos vendors meant multiple deliveries, multiple fees, no easy way to shop across stores at once.</div>
+        </div>
+        <div class="ticket-right">
+          <div class="stamp live">Live — v1</div>
+          <div class="chevron">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 0V14M0 7H14" stroke="currentColor" stroke-width="1.4"/></svg>
+          </div>
+        </div>
+      </button>
+      <div class="ticket-body">
+        <div class="ticket-body-inner">
+          <div class="field-label">Problem</div>
+          <div class="field-value">Skincare shoppers in Lagos often want products from multiple different vendors, but ordering from each one separately means arranging and paying for delivery multiple times over. There was no simple way to shop across stores and get everything delivered together.</div>
+
+          <div class="field-label">Users</div>
+          <div class="field-value">Skincare shoppers in Lagos who buy from more than one store or brand and want a single, simpler checkout and delivery experience instead of juggling multiple vendor DMs and separate delivery arrangements.</div>
+
+          <div class="field-label">Approach</div>
+          <div class="field-value">A multi-step order form that lets a customer list products from any number of stores, confirms everything over WhatsApp (the channel people already use to shop informally), and consolidates delivery into one fee, calculated by zone rather than a flat rate. Payment is kept simple with bank transfer, and an admin dashboard lets the team track and manage incoming orders without needing a separate tool.</div>
+
+          <div class="field-label">AI Workflow</div>
+          <div class="field-value">Built using Claude, working iteratively rather than handing over one big spec upfront. Described a feature, reviewed what came back, refined in conversation until the flow felt right, then moved to the next piece. Deployed on Vercel, connected to GitHub for version control.</div>
+
+          <div class="field-label">Hardest Part</div>
+          <div class="field-value">Pricing delivery for a model that didn't really exist yet: picking up from multiple vendors across different parts of Lagos and delivering to one customer in a single trip. Overpricing loses customers, underpricing loses money on logistics. Solved it with a zone-based rule (Island vs Mainland) where the fee scales based on how many stores fall in each zone — still a first version, and mixed-zone orders need more refinement.</div>
+
+          <div class="field-label">Next Iteration</div>
+          <div class="field-value">
+            <ul>
+              <li>Real vendor integrations, so customers browse actual stores and products instead of typing them in manually</li>
+              <li>Payment processing built into the flow instead of manual bank transfer</li>
+              <li>Order tracking, so customers can see status without waiting on WhatsApp</li>
+              <li>A pricing model that accounts for every combination of pickup locations</li>
+            </ul>
+          </div>
+
+          <div class="ticket-links">
+            <a href="https://glowhub-eight.vercel.app/" target="_blank" rel="noopener">View product ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TICKET 2 -->
+    <div class="ticket">
+      <button class="ticket-head" onclick="toggleTicket(this)">
+        <div class="ticket-id mono">GAP–002</div>
+        <div class="ticket-main">
+          <div class="ticket-title">WorkTruth</div>
+          <div class="ticket-problem">No structured, anonymous space for African professionals to discuss pay and workplace culture without fear of retribution.</div>
+        </div>
+        <div class="ticket-right">
+          <div class="stamp validated">Validated — Prototype</div>
+          <div class="chevron">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 0V14M0 7H14" stroke="currentColor" stroke-width="1.4"/></svg>
+          </div>
+        </div>
+      </button>
+      <div class="ticket-body">
+        <div class="ticket-body-inner">
+          <div class="field-label">Problem</div>
+          <div class="field-value">African professionals, particularly in Nigeria, lack a structured, anonymous space to discuss compensation, workplace culture, and treatment without fear of retribution. Existing platforms like Glassdoor and Indeed don't adequately serve the African context. This gap means employees accept unfair pay without market data, and toxic workplace cultures go unchecked.</div>
+
+          <div class="field-label">Users</div>
+          <div class="field-value">Three core groups: employees trying to figure out if they're fairly paid, job seekers researching companies before applying, and employees who want to safely discuss workplace issues and get advice from others in similar situations.</div>
+
+          <div class="field-label">Approach</div>
+          <div class="field-value">An anonymous platform built around three pillars: discussion forums by industry, a salary database with comparison tools, and structured company reviews. The core design decision was verification: posting privileges are restricted to people who can prove they're employed, to keep the data credible, without locking out job seekers, who are one of the platform's core users. Solved by tiering access — anyone can browse without an account, but posting requires one-time work email verification. The email itself is never stored.</div>
+
+          <div class="field-label">AI Workflow</div>
+          <div class="field-value">Started with a full PRD covering user personas, functional requirements, success metrics, and technical architecture, then used that as the spec for Lovable to build a mobile-first prototype populated with realistic mock data so the flows could be tested as if the platform were fully live.</div>
+
+          <div class="field-label">Hardest Part</div>
+          <div class="field-value">Designing verification that could confirm someone was a genuine working professional without compromising anonymity or excluding the job seekers who needed the platform most. Verify too loosely and the data loses credibility; verify too strictly and you shut out a whole user group. Resolved by separating access from posting rights, using work email as a one-time, non-stored verification step required only for contribution.</div>
+
+          <div class="field-label">Next Iteration</div>
+          <div class="field-value">
+            <ul>
+              <li>Move from mock data to a real backend so the platform can go live and collect actual submissions</li>
+              <li>Build real email verification instead of the simulated version used for testing</li>
+              <li>Add a content moderation system to keep discussions credible and safe as usage scales</li>
+            </ul>
+          </div>
+
+          <div class="ticket-links">
+            <a href="https://fair-whispers.lovable.app/" target="_blank" rel="noopener">View product ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TICKET 3 -->
+    <div class="ticket">
+      <button class="ticket-head" onclick="toggleTicket(this)">
+        <div class="ticket-id mono">GAP–003</div>
+        <div class="ticket-main">
+          <div class="ticket-title">Venue Booking System</div>
+          <div class="ticket-problem">A residential estate's welfare committee had no structured way to manage recreational center bookings or route approvals.</div>
+        </div>
+        <div class="ticket-right">
+          <div class="stamp live">Live — In use</div>
+          <div class="chevron">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 0V14M0 7H14" stroke="currentColor" stroke-width="1.4"/></svg>
+          </div>
+        </div>
+      </button>
+      <div class="ticket-body">
+        <div class="ticket-body-inner">
+          <div class="field-label">Problem</div>
+          <div class="field-value">The Lagos Homs Ilupeju Scheme welfare committee had no structured system for managing bookings of the estate's recreational center, and no reliable way to route booking requests to the right approvers without depending on one person to manually pass information along.</div>
+
+          <div class="field-label">Users</div>
+          <div class="field-value">Two groups: residents of the estate who want to book the recreational center, and the welfare and finance committee members responsible for reviewing and approving those bookings.</div>
+
+          <div class="field-label">Approach</div>
+          <div class="field-value">A two-part system: a simple resident-facing form for submitting booking requests, and a PIN-protected committee dashboard for managing them, with a two-stage approval workflow (Finance, then Welfare) so no single person is a bottleneck. Notifications go out over WhatsApp rather than email, since most residents on the estate are older and already comfortable with WhatsApp.</div>
+
+          <div class="field-label">AI Workflow</div>
+          <div class="field-value">Built using Claude, in the same iterative style as Glow Hub: describing a feature, reviewing what came back, and refining in conversation rather than working from one big upfront spec.</div>
+
+          <div class="field-label">Hardest Part</div>
+          <div class="field-value">Getting approval notifications to reach the right people automatically, without paying for a more sophisticated notification system than a small estate committee needed. There was no low-cost way to broadcast to an entire group, so notifications go out individually to two designated people each from Finance and Welfare, over WhatsApp, so approvals don't rely on one person seeing and forwarding a message.</div>
+
+          <div class="field-label">Next Iteration</div>
+          <div class="field-value">Decentralize the system so it isn't dependent on me personally to maintain or update. Right now, if I stepped away from the committee, there'd be no easy way for someone else to take over. The next version needs to be handed off cleanly to whoever takes on the role next.</div>
+
+          <div class="ticket-links">
+            <a href="https://venue-booking-tool.vercel.app/" target="_blank" rel="noopener">View product ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer id="contact">
+    <div class="eyebrow">Get in touch</div>
+    <h2>Have a gap that needs closing?</h2>
+    <div class="footer-links">
+      <a href="mailto:onyeonoropraise@gmail.com">Email ↗</a>
+      <a href="https://www.linkedin.com/in/praise-onyeonoro" target="_blank" rel="noopener">LinkedIn ↗</a>
+    </div>
+    <div class="footer-note mono">Updated July 2026 · Built with AI, reviewed by hand</div>
+  </footer>
+
+<script>
+  function toggleTicket(btn){
+    const ticket = btn.closest('.ticket');
+    const body = ticket.querySelector('.ticket-body');
+    const isOpen = ticket.classList.contains('open');
+
+    document.querySelectorAll('.ticket.open').forEach(t=>{
+      if(t !== ticket){
+        t.classList.remove('open');
+        t.querySelector('.ticket-body').style.maxHeight = null;
+      }
+    });
+
+    if(isOpen){
+      ticket.classList.remove('open');
+      body.style.maxHeight = null;
+    } else {
+      ticket.classList.add('open');
+      body.style.maxHeight = body.scrollHeight + 'px';
+    }
+  }
+
+  window.addEventListener('resize', ()=>{
+    document.querySelectorAll('.ticket.open .ticket-body').forEach(b=>{
+      b.style.maxHeight = b.scrollHeight + 'px';
+    });
+  });
+</script>
+
+</body>
+</html>
