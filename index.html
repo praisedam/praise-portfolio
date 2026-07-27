@@ -173,6 +173,9 @@
   .marquee-track{
     display:inline-flex;
     width: max-content;
+    animation: none;
+  }
+  .marquee-track.animate{
     animation: marquee 26s linear infinite;
   }
   .marquee-group{
@@ -191,7 +194,7 @@
   }
   .marquee-track span.sep{ color: var(--flag); padding: 0 0.2rem; }
   @keyframes marquee{ from{ transform: translateX(0); } to{ transform: translateX(-50%); } }
-  @media (prefers-reduced-motion: reduce){ .marquee-track{ animation: none; } }
+  @media (prefers-reduced-motion: reduce){ .marquee-track.animate{ animation: none; } }
 
   /* SECTION LABEL */
   .section-intro{
@@ -401,7 +404,7 @@
   </div>
 
   <section class="hero" id="top">
-    <div class="hero-tape mono"><span class="dot"></span> REAL GAPS · NOT PORTFOLIO PIECES</div>
+    <div class="hero-tape mono"><span class="dot"></span> STATUS: SHIPPING</div>
     <h1>I notice what's <em>broken</em>. Then I build the fix.</h1>
     <p class="hero-sub">I keep noticing things that should exist and don't, so I build them myself, usually late at night, always with AI doing the typing while I do the thinking.</p>
     <div class="hero-stats">
@@ -601,6 +604,14 @@
   </footer>
 
 <script>
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      const track = document.querySelector('.marquee-track');
+      if (track) track.classList.add('animate');
+    });
+  } else {
+    document.querySelector('.marquee-track')?.classList.add('animate');
+  }
   function toggleTicket(btn){
     const ticket = btn.closest('.ticket');
     const body = ticket.querySelector('.ticket-body');
